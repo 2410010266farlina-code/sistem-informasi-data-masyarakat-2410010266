@@ -1,0 +1,88 @@
+PANDUAN PERBANDINGAN PRAKTEK PBO 2 DAN PROYEK MASYARAKAT
+
+CATATAN PENTING
+File .java dan .form asli proyek masyarakat dipertahankan tanpa perubahan.
+Kode DVD tidak ditempelkan mentah karena skema tabel dan kebutuhan aplikasinya berbeda.
+Pemeriksaan menunjukkan bahwa pola CRUD utama pada contoh DVD sudah mempunyai padanan
+di proyek masyarakat.
+
+1. KONEKSI DATABASE
+Lokasi: src/konfigdb/crud.java
+- Konstruktor crud() memuat driver MySQL dan membuka koneksi ke database
+  masyarakat_2410010266.
+- getKoneksiDB() menyediakan objek Connection untuk kebutuhan tampilan data.
+Padanan di praktekpbo2: konstruktor crud() yang menggunakan DriverManager.
+Catatan: URL database DVD tidak boleh disalin karena akan mengarah ke database yang salah.
+
+2. SIMPAN DATA (INSERT)
+Lokasi: src/konfigdb/crud.java
+Metode: simpanKeluarga(Keluarga), simpanWarga(Warga), simpanMutasi(MutasiWarga).
+Urutan umum:
+- Membuat perintah SQL INSERT.
+- Mengisi tanda tanya (?) dengan PreparedStatement.
+- Menjalankan executeUpdate().
+- Menampilkan pemberitahuan hasil.
+Padanan di praktekpbo2: simpanDVD(...).
+Perbedaannya adalah kolom dan objek data mengikuti tabel masing-masing.
+
+3. CEK DATA DUPLIKAT
+Lokasi: src/konfigdb/crud.java, terutama simpanKeluarga() dan simpanWarga().
+- SELECT digunakan untuk memeriksa apakah identitas sudah terdaftar.
+- Jika ditemukan, proses penyimpanan dihentikan agar tidak membuat data ganda.
+Padanan di praktekpbo2: SELECT pada simpanDVD() untuk memeriksa KodeDVD.
+Pengecekan harus memakai identitas yang sesuai (ID keluarga/NIK), bukan KodeDVD.
+
+4. UBAH DATA (UPDATE)
+Lokasi: src/konfigdb/crud.java
+Metode: ubahKeluarga(Keluarga), ubahWarga(Warga), ubahMutasi(MutasiWarga).
+- SQL UPDATE menentukan kolom yang diubah.
+- PreparedStatement mengisi nilai kolom dan identitas pada klausa WHERE.
+- executeUpdate() menjalankan perubahan.
+Padanan di praktekpbo2: ubahDVD(...).
+
+5. HAPUS DATA (DELETE)
+Lokasi: src/konfigdb/crud.java
+Metode: hapusKeluarga(String), hapusWarga(String), hapusMutasi(int).
+- SQL DELETE menghapus baris berdasarkan identitas.
+- PreparedStatement mengisi parameter identitas.
+Padanan di praktekpbo2: hapusDVD(String).
+
+6. VALIDASI FORM DAN EVENT TOMBOL
+Lokasi:
+- src/frame/FrameKeluarga.java
+- src/frame/FrameWarga.java
+- src/frame/FrameMutasiWarga.java
+Metode validasiForm() memeriksa kelengkapan dan format masukan.
+Handler tombol pada masing-masing JFrame memanggil validasiForm(), membentuk objek
+Keluarga/Warga/MutasiWarga, lalu memanggil metode CRUD yang sesuai.
+Ini adalah bagian antarmuka yang menghubungkan isian pengguna dengan operasi database.
+
+7. KELAS MODEL
+Lokasi:
+- src/masyarakat/Keluarga.java
+- src/masyarakat/Warga.java
+- src/masyarakat/MutasiWarga.java
+Kelas-kelas ini menyimpan atribut data dan menyediakan getter/setter.
+Objek model dikirim ke metode CRUD agar data lebih terstruktur.
+Contoh DVD tidak mempunyai padanan model terpisah yang sama persis; data DVD dikirim
+sebagai parameter String dan int.
+
+8. MENU UTAMA
+Lokasi: src/frame/FrameUtama.java
+Tombol menu membuka FrameKeluarga, FrameWarga, dan FrameMutasiWarga.
+Ini merupakan pengatur navigasi antartampilan.
+
+MENGAPA KODE DVD TIDAK DITEMPEL LANGSUNG?
+- simpanDVD/ubahDVD/hapusDVD bekerja pada tabel dvd dan kolom KodeDVD, Judul, genre,
+  stok, tahun.
+- Proyek masyarakat menggunakan tabel keluarga, warga, dan mutasi_warga dengan struktur
+  yang berbeda.
+- Menempel metode DVD tanpa mengubah SQL dan parameter akan membuat aplikasi mengakses
+  tabel/kolom yang tidak sesuai.
+- Teknik yang dipakai (JDBC, PreparedStatement, SELECT, INSERT, UPDATE, DELETE,
+  executeQuery, executeUpdate, dan JOptionPane) sudah ada dalam implementasi masyarakat.
+
+CARA MEMBUKA
+Ekstrak ZIP, lalu buka folder masyarakat sebagai proyek NetBeans melalui
+File > Open Project. Pastikan database MySQL masyarakat_2410010266 tersedia dan
+konfigurasi koneksi di src/konfigdb/crud.java sesuai dengan komputer.
